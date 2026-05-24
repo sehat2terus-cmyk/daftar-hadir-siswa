@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi Siswa</title>
+
+<style>
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#667eea,#764ba2);
+padding:20px;
+}
+
+.container{
+background:white;
+padding:20px;
+border-radius:15px;
+max-width:900px;
+margin:auto;
+}
+
+h2{text-align:center;}
+
+input,select{
+width:100%;
+padding:10px;
+margin:6px 0;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+button{
+padding:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.save{
+background:linear-gradient(135deg,#667eea,#764ba2);
+color:white;
+width:100%;
+margin-top:10px;
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:8px;
+text-align:left;
+}
+
+th{
+background:linear-gradient(135deg,#667eea,#764ba2);
+color:white;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:10px;
+margin-top:20px;
+text-align:center;
+}
+
+.card{
+background:#f2f2f2;
+padding:10px;
+border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Absensi Siswa</h2>
+<p id="tanggal"></p>
+
+<form id="form">
+
+<input id="nama" placeholder="Nama lengkap" required>
+
+<select id="kelas" required>
+<option value="">Pilih kelas</option>
+<option>7A</option>
+<option>7B</option>
+<option>7C</option>
+<option>7D</option>
+<option>7E</option>
+<option>7F</option>
+<option>7G</option>
+</select>
+
+<select id="keterangan" required>
+<option value="">Pilih keterangan</option>
+<option>Hadir</option>
+<option>Sakit</option>
+<option>Izin</option>
+<option>Alpha</option>
+</select>
+
+<button class="save" type="submit">Simpan Absensi</button>
+
+</form>
+
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Nama</th>
+<th>Kelas</th>
+<th>Keterangan</th>
+</tr>
+</thead>
+<tbody id="data"></tbody>
+</table>
+
+<div class="stats">
+<div class="card">Hadir <h3 id="h"></h3></div>
+<div class="card">Sakit <h3 id="s"></h3></div>
+<div class="card">Izin <h3 id="i"></h3></div>
+<div class="card">Alpha <h3 id="a"></h3></div>
+</div>
+
+</div>
+
+<script>
+
+const API_URL = "https://script.google.com/macros/s/AKfycbyo0v_5iMY0WN9evDAfuWLYs3asCngcetIdCHJSdrmSev0KJrSI8fSUXSgoZe9TYmDs/exec";
+
+let data = [];
+
+document.getElementById("tanggal").innerText =
+new Date().toLocaleDateString("id-ID",{
+weekday:"long",
+year:"numeric",
+month:"long",
+day:"numeric"
+});
+
+async function loadData(){
+let res = await fetch(API_URL);
+data = await res.json();
+render();
+}
+
+document.getElementById("form").onsubmit = async (e)=>{
+e.preventDefault();
+
+let obj = {
+tanggal: new Date().toLocaleDateString("id-ID"),
+nama: nama.value,
+kelas: kelas.value,
+keterangan: keterangan.value
+};
+
+await fetch(API_URL,{
+method:"POST",
+body:JSON.stringify(obj)
+});
+
+form.reset();
+loadData();
+}
+
+function render(){
+
+let tbody = document.getElementById("data");
+tbody.innerHTML="";
+
+let today = new Date().toLocaleDateString("id-ID");
+
+let todayData = data.filter(d=>d.tanggal===today);
+
+todayData.forEach((d,i)=>{
+tbody.innerHTML += `
+<tr>
+<td>${i+1}</td>
+<td>${d.nama}</td>
+<td>${d.kelas}</td>
+<td>${d.keterangan}</td>
+</tr>
+`;
+});
+
+document.getElementById("h").innerText =
+todayData.filter(x=>x.keterangan=="Hadir").length;
+
+document.getElementById("s").innerText =
+todayData.filter(x=>x.keterangan=="Sakit").length;
+
+document.getElementById("i").innerText =
+todayData.filter(x=>x.keterangan=="Izin").length;
+
+document.getElementById("a").innerText =
+todayData.filter(x=>x.keterangan=="Alpha").length;
+
+}
+
+loadData();
+
+</script>
+
+</body>
+</html>
